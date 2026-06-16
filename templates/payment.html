@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>DSATM Canteen - Payment</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <span class="logo"><img src="{{ url_for('static', filename='images/dsatm_logo.jpeg') }}" alt="DSATM" class="nav-logo"> DSATM Canteen</span>
+        <div class="nav-links">
+            <a href="{{ url_for('home') }}">🏠 Home</a>
+            <a href="{{ url_for('view_cart') }}">🛒 Cart</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h2 class="text-center">💳 Payment</h2>
+        <div class="payment-wrapper">
+            <div class="totals-card">
+                <h3>Order Summary</h3>
+                <div class="total-row"><span>Subtotal</span><span>₹{{ "%.2f"|format(subtotal) }}</span></div>
+                <div class="total-row"><span>Tax (5%)</span><span>₹{{ "%.2f"|format(tax) }}</span></div>
+                <div class="total-row grand"><span>Grand Total</span><span>₹{{ "%.2f"|format(total) }}</span></div>
+            </div>
+
+            <form method="POST">
+                <div class="payment-options">
+                    <label class="payment-option">
+                        <input type="radio" name="payment_method" value="Cash" checked onchange="toggleQR(false)">
+                        <div class="option-box">
+                            <span class="option-icon">💵</span>
+                            <div>
+                                <span class="option-title">Cash</span>
+                                <span class="option-desc">Pay at counter</span>
+                            </div>
+                        </div>
+                    </label>
+                    <label class="payment-option">
+                        <input type="radio" name="payment_method" value="Card" onchange="toggleQR(false)">
+                        <div class="option-box">
+                            <span class="option-icon">💳</span>
+                            <div>
+                                <span class="option-title">Card</span>
+                                <span class="option-desc">Debit / Credit card</span>
+                            </div>
+                        </div>
+                    </label>
+                    <label class="payment-option">
+                        <input type="radio" name="payment_method" value="UPI" onchange="toggleQR(true)">
+                        <div class="option-box">
+                            <span class="option-icon">📱</span>
+                            <div>
+                                <span class="option-title">UPI</span>
+                                <span class="option-desc">Google Pay / PhonePe / Paytm</span>
+                            </div>
+                        </div>
+                    </label>
+                </div>
+
+                <div id="qr-section" class="qr-section" style="display:none;">
+                    <p class="qr-label">Scan to Pay ₹{{ "%.2f"|format(total) }}</p>
+                    <img src="data:image/png;base64,{{ qr_b64 }}" class="qr-img" alt="UPI QR">
+                    <p class="qr-hint">Use any UPI app to scan and pay</p>
+                </div>
+
+                {% if role == 'Lecturer' %}
+                <div class="form-group" style="margin-top:1rem;">
+                    <label>Delivery Option</label>
+                    <select name="delivery_type" id="delivery_type" onchange="toggleDelivery(this.value)">
+                        <option value="Pickup" selected>Pickup</option>
+                        <option value="Delivery">Delivery</option>
+                    </select>
+                </div>
+                <div id="delivery-fields" style="display:none; margin-top:0.5rem;">
+                    <div class="form-group">
+                        <label>Block</label>
+                        <input type="text" name="block" placeholder="e.g., A">
+                    </div>
+                    <div class="form-group">
+                        <label>Room Number</label>
+                        <input type="text" name="room_number" placeholder="e.g., 101">
+                    </div>
+                </div>
+                {% endif %}
+
+                <button type="submit" class="btn-primary btn-full">Confirm Payment →</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function toggleQR(show) {
+            document.getElementById('qr-section').style.display = show ? 'block' : 'none';
+        }
+        function toggleDelivery(val) {
+            document.getElementById('delivery-fields').style.display = val === 'Delivery' ? 'block' : 'none';
+        }
+    </script>
+</body>
+</html>
+

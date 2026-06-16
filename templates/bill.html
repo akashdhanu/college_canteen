@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>DSATM Canteen - Bill</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <span class="logo"><img src="{{ url_for('static', filename='images/dsatm_logo.jpeg') }}" alt="DSATM" class="nav-logo"> DSATM Canteen</span>
+        <div class="nav-links">
+            <a href="{{ url_for('home') }}">🏠 Home</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h2 class="text-center">🧾 Your Bill</h2>
+        <div class="bill-card">
+            <div class="bill-header">
+                <div>
+                    <h3>DSATM College Canteen</h3>
+                    <p>Official Bill</p>
+                </div>
+                <div class="bill-meta">
+                    <p><strong>{{ user }}</strong> ({{ session.role }})</p>
+                    <p>ID: {{ session.role_id }}</p>
+                    <p>{{ now.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+                    <p>Payment: {{ payment_method }}</p>
+                    {% if delivery_type and delivery_type != 'Pickup' %}
+                    <p>Delivery: {{ delivery_type }}</p>
+                    <p>Location: {{ delivery_location }}</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <table class="cart-table">
+                <thead>
+                    <tr><th>Item</th><th>Price</th></tr>
+                </thead>
+                <tbody>
+                    {% for item in cart %}
+                    <tr><td>{{ item.name }}</td><td>₹{{ item.price }}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <div class="bill-totals">
+                <div class="total-row"><span>Subtotal</span><span>₹{{ "%.2f"|format(subtotal) }}</span></div>
+                <div class="total-row"><span>Tax (5%)</span><span>₹{{ "%.2f"|format(tax) }}</span></div>
+                <div class="total-row grand"><span>Grand Total</span><span>₹{{ "%.2f"|format(total) }}</span></div>
+            </div>
+
+            <div class="bill-actions">
+                <a href="{{ url_for('download_bill') }}" class="btn-primary">📥 Download Bill (PDF)</a>
+                <button onclick="sendReceipt()" class="btn-secondary">📧 Email Receipt</button>
+                <a href="{{ url_for('home') }}" class="btn-secondary">🍽️ Order More</a>
+            </div>
+
+            <div id="email-status" class="email-status"></div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    <script>
+        async function sendReceipt() {
+            const statusDiv = document.getElementById('email-status');
+            statusDiv.className = 'email-status';
+            statusDiv.textContent = 'Sending...';
+            statusDiv.style.display = 'block';
+            try {
+                const res = await fetch('/send_receipt', { method: 'POST', headers: {'Content-Type':'application/json'}, body: '{}' });
+                const data = await res.json();
+                statusDiv.className = 'email-status ' + (data.success ? 'success' : 'error');
+                statusDiv.textContent = data.message;
+            } catch(e) {
+                statusDiv.className = 'email-status error';
+                statusDiv.textContent = 'Failed to send email.';
+            }
+        }
+    </script>
+</body>
+</html>
+

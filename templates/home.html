@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>DSATM Canteen - Menu</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <span class="logo"><img src="{{ url_for('static', filename='images/dsatm_logo.jpeg') }}" alt="DSATM" class="nav-logo"> DSATM Canteen</span>
+        <div class="nav-links">
+            <span class="welcome-text">Welcome, {{ user }} ({{ role }})</span>
+            <a href="{{ url_for('view_cart') }}" class="cart-btn">🛒 Cart <span id="cart-count" class="badge">{{ cart_count }}</span></a>
+            <a href="{{ url_for('orders') }}">📋 Orders</a>
+            {% if role == 'Admin' %}
+            <a href="{{ url_for('admin_dashboard') }}">⚙️ Admin</a>
+            {% endif %}
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </nav>
+
+    <div class="hero">
+        <h1>Discover Delicious Food</h1>
+        <p>Freshly prepared meals for Students, Lecturers & Staff</p>
+    </div>
+
+    <div class="container">
+        <div class="search-bar">
+            <form action="{{ url_for('home') }}" method="GET">
+                <input type="text" name="search" value="{{ search }}" placeholder="🔍 Search for food..." class="search-input">
+                <button type="submit" class="btn-search">Search</button>
+                {% if search %}
+                <a href="{{ url_for('home') }}" class="btn-clear">Clear</a>
+                {% endif %}
+            </form>
+        </div>
+
+        {% if search and not menu %}
+        <div class="empty-state">
+            <p class="empty-icon">🔍</p>
+            <p>No items found for "{{ search }}".</p>
+            <a href="{{ url_for('home') }}" class="btn-primary">View All Menu</a>
+        </div>
+        {% endif %}
+
+        {% for category, items in menu.items() %}
+        <section class="menu-section">
+            <h2>{{ category }}</h2>
+            <div class="menu-grid">
+                {% for item in items %}
+                <div class="menu-card">
+                    <img src="{{ item.image }}" alt="{{ item.name }}" class="menu-img" loading="lazy">
+                    <div class="card-content">
+                        <h3>{{ item.name }}</h3>
+                        <p class="price">₹{{ item.price }}</p>
+                        <button onclick="addToCart({{ item.id }})" class="btn-add">➕ Add to Cart</button>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+        {% endfor %}
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
+

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>DSATM Canteen - Orders</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <span class="logo"><img src="{{ url_for('static', filename='images/dsatm_logo.jpeg') }}" alt="DSATM" class="nav-logo"> DSATM Canteen</span>
+        <div class="nav-links">
+            <a href="{{ url_for('home') }}">🏠 Home</a>
+            <a href="{{ url_for('view_cart') }}">🛒 Cart</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h2>📋 Order History</h2>
+        {% if order_data %}
+        <div class="orders-list">
+            {% for data in order_data %}
+            <div class="order-card">
+                <div class="order-header">
+                    <span class="order-id">Order #{{ data.order.id }}</span>
+                    <span class="order-date">{{ data.order.created_at }}</span>
+                </div>
+                <div class="order-items">
+{% for item in data['items'] %}
+                    <span class="order-item-tag">{{ item.item_name }} x{{ item.quantity }}</span>
+                    {% endfor %}
+                </div>
+                <div class="order-totals-inline">
+                    <span>Subtotal: ₹{{ "%.2f"|format(data.order.subtotal) }}</span>
+                    <span>Tax: ₹{{ "%.2f"|format(data.order.tax) }}</span>
+                    <span><strong>Total: ₹{{ "%.2f"|format(data.order.total) }}</strong></span>
+                    <span>Payment: {{ data.order.payment_method }}</span>
+                    {% if data.order.delivery_type and data.order.delivery_type != 'Pickup' %}
+                    <span>Delivery: {{ data.order.delivery_type }}</span>
+                    <span>Location: {{ data.order.delivery_location }}</span>
+                    {% endif %}
+                </div>
+                <div class="order-feedback">
+                    {% if data.feedback %}
+                    <span class="rating-badge">⭐ {{ data.feedback.rating }}/5</span>
+                    {% if data.feedback.comment %}
+                    <span class="feedback-snippet">"{{ data.feedback.comment }}"</span>
+                    {% endif %}
+                    {% else %}
+                    <a href="{{ url_for('feedback', order_id=data.order.id) }}" class="btn-small btn-edit">⭐ Rate Order</a>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <p class="empty-icon">📋</p>
+            <p>No orders yet.</p>
+            <a href="{{ url_for('home') }}" class="btn-primary">Browse Menu</a>
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>
+

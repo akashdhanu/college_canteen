@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>DSATM Canteen - Cart</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <span class="logo"><img src="{{ url_for('static', filename='images/dsatm_logo.jpeg') }}" alt="DSATM" class="nav-logo"> DSATM Canteen</span>
+        <div class="nav-links">
+            <a href="{{ url_for('home') }}">🏠 Home</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h2>🛒 Your Cart</h2>
+        {% if grouped %}
+        <div class="cart-wrapper">
+            <table class="cart-table">
+                <thead>
+                    <tr>
+                        <th>Item</th>
+                        <th>Qty</th>
+                        <th>Price</th>
+                        <th>Total</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in grouped %}
+                    <tr>
+                        <td><span class="item-icon">{{ item.icon }}</span>{{ item.name }}</td>
+                        <td>
+                            <div class="qty-control">
+                                <button class="qty-btn" onclick="updateQty({{ item.id }}, 'dec')">−</button>
+                                <span class="qty-val">{{ item.qty }}</span>
+                                <button class="qty-btn" onclick="updateQty({{ item.id }}, 'inc')">+</button>
+                            </div>
+                        </td>
+                        <td>₹{{ item.price }}</td>
+                        <td>₹{{ item.price * item.qty }}</td>
+                        <td><button onclick="removeGroup({{ item.id }})" class="btn-remove">Remove</button></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <div class="totals-card">
+                <h3>Order Summary</h3>
+                <div class="total-row"><span>Subtotal</span><span>₹{{ "%.2f"|format(subtotal) }}</span></div>
+                <div class="total-row"><span>Tax (5%)</span><span>₹{{ "%.2f"|format(tax) }}</span></div>
+                <div class="total-row grand"><span>Grand Total</span><span>₹{{ "%.2f"|format(total) }}</span></div>
+                <a href="{{ url_for('payment') }}" class="btn-primary btn-full">Proceed to Payment →</a>
+            </div>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <p class="empty-icon">🛒</p>
+            <p>Your cart is empty.</p>
+            <a href="{{ url_for('home') }}" class="btn-primary">Browse Menu</a>
+        </div>
+        {% endif %}
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
+

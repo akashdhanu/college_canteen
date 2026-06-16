@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>DSATM Canteen - Admin Panel</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <span class="logo"><img src="{{ url_for('static', filename='images/dsatm_logo.jpeg') }}" alt="DSATM" class="nav-logo"> DSATM Canteen</span>
+        <div class="nav-links">
+            <a href="{{ url_for('home') }}">🏠 Home</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h2 class="text-center">⚙️ Admin Panel</h2>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <span class="stat-icon">👥</span>
+                <span class="stat-value">{{ total_users }}</span>
+                <span class="stat-label">Total Users</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-icon">📦</span>
+                <span class="stat-value">{{ total_orders }}</span>
+                <span class="stat-label">Total Orders</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-icon">💰</span>
+                <span class="stat-value">₹{{ "%.2f"|format(revenue) }}</span>
+                <span class="stat-label">Total Revenue</span>
+            </div>
+            <a href="{{ url_for('admin_feedbacks') }}" class="stat-card" style="text-decoration:none;color:inherit;">
+                <span class="stat-icon">📢</span>
+                <span class="stat-value">{{ total_feedback or 0 }}</span>
+                <span class="stat-label">Feedbacks (Avg: {{ "%.1f"|format(avg_rating or 0) }}⭐)</span>
+            </a>
+        </div>
+
+        <section class="admin-section">
+            <h3>🍽️ Menu Management</h3>
+            <div class="add-item-form">
+                <form method="POST" action="{{ url_for('admin_menu_add') }}">
+                    <input type="text" name="name" placeholder="Item name" required>
+                    <input type="number" name="price" placeholder="Price" step="0.01" required>
+                    <input type="text" name="icon" placeholder="Emoji icon (e.g. 🍕)">
+                    <input type="text" name="image" placeholder="Image URL">
+                    <select name="category" required>
+                        <option value="">Category</option>
+                        <option value="Snacks">Snacks</option>
+                        <option value="North Indian">North Indian</option>
+                        <option value="South Indian">South Indian</option>
+                        <option value="International">International</option>
+                    </select>
+                    <button type="submit" class="btn-primary">➕ Add Item</button>
+                </form>
+            </div>
+
+            <table class="cart-table admin-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Price</th>
+                        <th>Category</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in menu_items %}
+                    <tr>
+                        <td>{{ item.id }}</td>
+                        <td>{{ item.name }}</td>
+                        <td>₹{{ item.price }}</td>
+                        <td>{{ item.category }}</td>
+                        <td>
+                            <button onclick="editItem({{ item.id }})" class="btn-small btn-edit">Edit</button>
+                            <form method="POST" action="{{ url_for('admin_menu_delete', item_id=item.id) }}" style="display:inline;" onsubmit="return confirm('Delete this item?')">
+                                <button type="submit" class="btn-small btn-remove">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr id="edit-row-{{ item.id }}" class="edit-row" style="display:none;">
+                        <td colspan="5">
+                            <form method="POST" action="{{ url_for('admin_menu_edit', item_id=item.id) }}" class="edit-form">
+                                <input type="text" name="name" value="{{ item.name }}" required>
+                                <input type="number" name="price" value="{{ item.price }}" step="0.01" required>
+                                <input type="text" name="icon" value="{{ item.icon or '' }}" placeholder="Emoji">
+                                <input type="text" name="image" value="{{ item.image or '' }}" placeholder="Image URL">
+                                <select name="category" required>
+                                    <option value="Snacks" {% if item.category == 'Snacks' %}selected{% endif %}>Snacks</option>
+                                    <option value="North Indian" {% if item.category == 'North Indian' %}selected{% endif %}>North Indian</option>
+                                    <option value="South Indian" {% if item.category == 'South Indian' %}selected{% endif %}>South Indian</option>
+                                    <option value="International" {% if item.category == 'International' %}selected{% endif %}>International</option>
+                                </select>
+                                <button type="submit" class="btn-primary btn-small">Save</button>
+                                <button type="button" onclick="editItem({{ item.id }})" class="btn-secondary btn-small">Cancel</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+
+        <section class="admin-section">
+            <h3>👥 Recent Users</h3>
+            <table class="cart-table admin-table">
+                <thead>
+                    <tr><th>ID</th><th>Username</th><th>Role</th><th>Role ID</th><th>Email</th></tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr>
+                        <td>{{ user.id }}</td>
+                        <td>{{ user.username }}</td>
+                        <td>{{ user.role }}</td>
+                        <td>{{ user.role_id }}</td>
+                        <td>{{ user.email or '-' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+
+        <section class="admin-section">
+            <h3>📦 Recent Orders</h3>
+            <table class="cart-table admin-table">
+                <thead>
+                    <tr><th>Order #</th><th>User</th><th>Total</th><th>Payment</th><th>Delivery</th><th>Location</th><th>Date</th></tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                    <tr>
+                        <td>{{ order.id }}</td>
+                        <td>{{ order.username }} ({{ order.role }})</td>
+                        <td>₹{{ "%.2f"|format(order.total) }}</td>
+                        <td>{{ order.payment_method }}</td>
+                        <td>{{ order.delivery_type or 'Pickup' }}</td>
+                        <td>{{ order.delivery_location or '-' }}</td>
+                        <td>{{ order.created_at }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+
+        {% if feedbacks %}
+        <section class="admin-section">
+            <h3>📢 All Feedbacks</h3>
+            <table class="cart-table admin-table">
+                <thead>
+                    <tr><th>Order #</th><th>User</th><th>Rating</th><th>Comment</th><th>Date</th></tr>
+                </thead>
+                <tbody>
+                    {% for fb in feedbacks %}
+                    <tr>
+                        <td>{{ fb.order_id }}</td>
+                        <td>{{ fb.username }}</td>
+                        <td><span class="rating-badge">⭐ {{ fb.rating }}/5</span></td>
+                        <td>{{ fb.comment or '-' }}</td>
+                        <td>{{ fb.created_at }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+        {% endif %}
+    </div>
+
+    <script>
+        function editItem(id) {
+            const row = document.getElementById('edit-row-' + id);
+            row.style.display = row.style.display === 'none' ? 'table-row' : 'none';
+        }
+    </script>
+</body>
+</html>
+
